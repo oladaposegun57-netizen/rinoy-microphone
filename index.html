@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RINOY Voice Input</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f5fa;
+  padding: 25px;
+  text-align: center;
+}
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  max-width: 420px;
+  margin: 30px auto;
+  box-shadow: 0 3px 15px #0002;
+}
+button {
+  padding: 15px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #174ea6;
+  color: white;
+  font-size: 17px;
+  margin: 8px;
+}
+#transcript {
+  background: #f5f5f5;
+  padding: 15px;
+  min-height: 70px;
+  border-radius: 8px;
+  text-align: left;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>ALPHA DELTA</h2>
+  <h3>Speak to RINOY</h3>
+  <p>Tap the microphone and speak your question.</p>
+
+  <button onclick="startListening()">🎤 Start Speaking</button>
+  <button onclick="sendToRinoy()">Send to RINOY</button>
+
+  <p id="status">Ready.</p>
+  <div id="transcript">Your words will appear here.</div>
+</div>
+
+<script>
+let recognition;
+let spokenText = '';
+
+function startListening() {
+  const Speech =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Speech) {
+    document.getElementById('status').textContent =
+      'Speech recognition is not supported in this browser.';
+    return;
+  }
+
+  recognition = new Speech();
+  recognition.lang = 'en-NG';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  recognition.onstart = function() {
+    document.getElementById('status').textContent =
+      'RINOY is listening. Speak now.';
+  };
+
+  recognition.onresult = function(event) {
+    spokenText = '';
+
+    for (let i = 0; i < event.results.length; i++) {
+      spokenText += event.results[i][0].transcript;
+    }
+
+    document.getElementById('transcript').textContent =
+      spokenText;
+  };
+
+  recognition.onerror = function(event) {
+    document.getElementById('status').textContent =
+      'Microphone issue: ' + event.error;
+  };
+
+  recognition.onend = function() {
+    document.getElementById('status').textContent =
+      'Recording finished. Check your words.';
+  };
+
+  recognition.start();
+}
+
+function sendToRinoy() {
+  if (!spokenText.trim()) {
+    document.getElementById('status').textContent =
+      'Please speak first.';
+    return;
+  }
+
+  if (!window.opener) {
+    document.getElementById('status').textContent =
+      'Please open this page from RINOY.';
+    return;
+  }
+
+  window.opener.postMessage({
+    type: 'RINOY_VOICE_INPUT',
+    text: spokenText
+  }, '*');
+
+  document.getElementById('status').textContent =
+    'Your message has been sent to RINOY.';
+}
+</script>
+</body>
+</html>
